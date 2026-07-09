@@ -1,0 +1,66 @@
+# ==============================
+# 1. Môi trường Node.js & Thư viện
+# ==============================
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ==============================
+# 2. Các file Biến môi trường (Tuyệt đối không push)
+# ==============================
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+
+# (Lưu ý: Chúng ta vẫn cho phép push file .env.example để làm mẫu)
+!.env.example
+
+# ==============================
+# 3. Phân hệ Backend (NestJS / TypeScript)
+# ==============================
+dist/
+coverage/
+.nest/
+
+# ==============================
+# 4. Phân hệ Frontend (Next.js)
+# ==============================
+.next/
+out/
+build/
+
+# ==============================
+# 5. Phân hệ Mobile (React Native / Expo)
+# ==============================
+.expo/
+*.jks
+*.p8
+*.mobileprovision
+*.orig.*
+
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+
+# iOS
+ios/Pods/
+ios/build/
+*.xcworkspace/xcuserdata/
+
+# ==============================
+# 6. Môi trường Hệ điều hành & IDE (Code Editor)
+# ==============================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
