@@ -52,4 +52,13 @@ export class UsersService {
   async findByEmail(email: string): Promise<UserDocument | null> {
     return this.userModel.findOne({ email }).exec();
   }
+
+  // Cập nhật ID của phụ huynh vào tài khoản trẻ em
+  async updateParent(childId: string, parentId: string): Promise<User> {
+    return this.userModel.findByIdAndUpdate(
+      childId, 
+      { parentId }, 
+      { returnDocument: 'after' } // Trả về dữ liệu mới sau khi update
+    ).exec();
+  }
 }

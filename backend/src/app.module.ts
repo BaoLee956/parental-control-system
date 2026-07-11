@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
+import { ConnectionsModule } from './modules/connections/connections.module';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -25,6 +26,8 @@ import databaseConfig from './config/database.config';
     UsersModule,
     
     AuthModule,
+    
+    ConnectionsModule,
   ],
 })
 export class AppModule {}
