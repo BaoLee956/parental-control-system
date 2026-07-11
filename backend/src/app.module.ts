@@ -5,6 +5,7 @@ import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ConnectionsModule } from './modules/connections/connections.module';
 import { DevicesModule } from './modules/devices/devices.module';
+import { AppUsageModule } from './modules/app-usage/app-usage.module';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -31,6 +32,8 @@ import databaseConfig from './config/database.config';
     ConnectionsModule,
     
     DevicesModule,
+    
+    AppUsageModule,
   ],
 })
 export class AppModule {}
