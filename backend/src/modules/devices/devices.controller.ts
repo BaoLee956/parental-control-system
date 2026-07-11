@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Req, UseGuards, ForbiddenException } from '@nestjs/common';
+import { Controller, Get, Post, Body, Req, UseGuards, ForbiddenException, Patch, Param } from '@nestjs/common';
 import { DevicesService } from './devices.service';
 import { CreateDeviceDto } from './dto/create-device.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -44,5 +44,31 @@ export class DevicesController {
     }
 
     return this.devicesService.getChildrenDevices(user.userId);
+  }
+
+  // API Khóa thiết bị
+  @Patch(':id/lock')
+  lockDevice(@Req() req, @Param('id') deviceId: string) {
+    const user = req.user;
+    
+    if (user.role !== 'parent') {
+      throw new ForbiddenException('Chỉ Phụ huynh mới được phép ra lệnh khóa máy.');
+    }
+
+    // Truyền isLocked = true
+    return this.devicesService.toggleDeviceLock(deviceId, user.userId, true);
+  }
+
+  // API Mở khóa thiết bị
+  @Patch(':id/unlock')
+  unlockDevice(@Req() req, @Param('id') deviceId: string) {
+    const user = req.user;
+    
+    if (user.role !== 'parent') {
+      throw new ForbiddenException('Chỉ Phụ huynh mới được phép ra lệnh mở máy.');
+    }
+
+    // Truyền isLocked = false
+    return this.devicesService.toggleDeviceLock(deviceId, user.userId, false);
   }
 }

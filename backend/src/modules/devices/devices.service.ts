@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { Device, DeviceDocument } from './entities/device.schema';
@@ -47,7 +47,7 @@ export class DevicesService {
 
   async getChildrenDevices(parentId: string) {
     const children = await this.usersService.getChildrenByParentId(parentId);
-    
+
     if (!children || children.length === 0) {
       return []; 
     }
@@ -59,5 +59,26 @@ export class DevicesService {
       .sort({ lastActive: -1 })
       .exec();
     return devices;
+  }
+
+  async toggleDeviceLock(deviceId: string, parentId: string, isLocked: boolean): Promise<Device> {
+    // 1. Tìm thiết bị trong Database
+    const device = await this.deviceModel.findById(deviceId).exec();
+    if (!device) {
+      throw new NotFoundException('Không tìm thấy thiết bị này trong hệ thống.');
+    }
+
+    // 2. Lấy danh sách ID các con của vị Phụ huynh này
+    const children = await this.usersService.getChildrenByParentId(parentId);
+    const childIds = children.map((child: any) => child._id.toString());
+
+    // 3. Rào chắn bảo mật: Kiểm tra xem thiết bị có thuộc về con của họ không
+    if (!childIds.includes(device.childId.toString())) {
+      throw new ForbiddenException('Cảnh báo: Bạn không có quyền điều khiển thiết bị của người khác!');
+    }
+
+    // 4. Cập nhật trạng thái
+    device.status = isLocked ? 'locked' : 'online';
+    return device.save();
   }
 }
