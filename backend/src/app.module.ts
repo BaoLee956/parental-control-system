@@ -4,6 +4,7 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { UsersModule } from './modules/users/users.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { ConnectionsModule } from './modules/connections/connections.module';
+import { DevicesModule } from './modules/devices/devices.module';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -28,6 +29,8 @@ import databaseConfig from './config/database.config';
     AuthModule,
     
     ConnectionsModule,
+    
+    DevicesModule,
   ],
 })
 export class AppModule {}

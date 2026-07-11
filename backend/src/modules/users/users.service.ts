@@ -61,4 +61,9 @@ export class UsersService {
       { returnDocument: 'after' } // Trả về dữ liệu mới sau khi update
     ).exec();
   }
+
+  // Lấy danh sách tài khoản con dựa vào ID của Phụ huynh
+  async getChildrenByParentId(parentId: string): Promise<User[]> {
+    return this.userModel.find({ parentId }).exec();
+  }
 }
