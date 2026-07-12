@@ -1,4 +1,4 @@
-import { Controller, Post, Body, Req, UseGuards, ForbiddenException } from '@nestjs/common';
+import { Controller, Post, Body, Req, UseGuards, ForbiddenException, Get, Param, Query } from '@nestjs/common';
 import { AppUsageService } from './app-usage.service';
 import { SyncAppUsageDto } from './dto/sync-app-usage.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -18,5 +18,20 @@ export class AppUsageController {
     }
 
     return this.appUsageService.syncUsage(user.userId, syncDto);
+  }
+
+  @Get('daily/:childId')
+  getDailyUsage(
+    @Req() req,
+    @Param('childId') childId: string, 
+    @Query('date') date: string 
+  ) {
+    const user = req.user;
+    
+    if (user.role !== 'parent') {
+      throw new ForbiddenException('Chỉ Phụ huynh mới được phép xem báo cáo.');
+    }
+
+    return this.appUsageService.getDailyUsage(user.userId, childId, date);
   }
 }

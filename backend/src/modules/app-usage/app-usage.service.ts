@@ -1,13 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ForbiddenException, Inject, forwardRef } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import { AppUsage, AppUsageDocument } from './entities/app-usage.schema';
 import { SyncAppUsageDto } from './dto/sync-app-usage.dto';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class AppUsageService {
   constructor(
     @InjectModel(AppUsage.name) private appUsageModel: Model<AppUsageDocument>,
+    @Inject(forwardRef(() => UsersService))
+    private usersService: UsersService,
   ) {}
 
   // Hàm đồng bộ và cộng dồn thời gian sử dụng
@@ -39,5 +42,27 @@ export class AppUsageService {
         upsert: true, // Vũ khí bí mật: Nếu tìm không thấy dòng nào thì tự động tạo mới!
       }
     ).exec();
+  }
+
+  async getDailyUsage(parentId: string, childId: string, dateString?: string) {
+    // 1. Rào chắn bảo mật: Kiểm tra xem đứa trẻ này có thuộc về Phụ huynh không
+    const children = await this.usersService.getChildrenByParentId(parentId);
+    const childIds = children.map((child: any) => child._id.toString());
+
+    if (!childIds.includes(childId)) {
+      throw new ForbiddenException('Cảnh báo: Bạn không có quyền xem dữ liệu của đứa trẻ này!');
+    }
+
+    // 2. Xử lý bộ lọc thời gian: Nếu có gửi ngày lên thì dùng, không thì lấy hôm nay
+    const queryDate = dateString ? new Date(dateString) : new Date();
+    queryDate.setHours(0, 0, 0, 0); // Chuẩn hóa về 00:00:00 cho khớp với lúc lưu
+
+    // 3. Lọc dữ liệu và Sắp xếp
+    return this.appUsageModel.find({
+      childId: new Types.ObjectId(childId),
+      recordDate: queryDate,
+    })
+    .sort({ usageDuration: -1 }) // Tuyệt chiêu: Trả về App dùng nhiều nhất trên cùng (-1 là giảm dần)
+    .exec();
   }
 }
