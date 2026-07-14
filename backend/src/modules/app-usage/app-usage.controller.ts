@@ -34,4 +34,18 @@ export class AppUsageController {
 
     return this.appUsageService.getDailyUsage(user.userId, childId, date);
   }
+
+  @Get('dashboard/:childId')
+  getDashboardStats(
+    @Req() req,
+    @Param('childId') childId: string, 
+  ) {
+    const user = req.user;
+    
+    if (user.role !== 'parent') {
+      throw new ForbiddenException('Chỉ Phụ huynh mới được phép xem bảng điều khiển tổng hợp.');
+    }
+
+    return this.appUsageService.getDashboardStats(user.userId, childId);
+  }
 }

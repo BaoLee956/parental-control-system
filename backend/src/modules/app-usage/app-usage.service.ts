@@ -65,4 +65,57 @@ export class AppUsageService {
     .sort({ usageDuration: -1 }) // Tuyệt chiêu: Trả về App dùng nhiều nhất trên cùng (-1 là giảm dần)
     .exec();
   }
+
+  async getDashboardStats(parentId: string, childId: string) {
+    // 1. Kiểm tra quyền sở hữu của Phụ huynh
+    const children = await this.usersService.getChildrenByParentId(parentId);
+    const childIds = children.map((child: any) => child._id.toString());
+
+    if (!childIds.includes(childId)) {
+      throw new ForbiddenException('Bạn không có quyền xem báo cáo của thiết bị này.');
+    }
+
+    const objectIdChild = new Types.ObjectId(childId);
+
+    // Tính mốc thời gian 7 ngày trước để làm điều kiện lọc
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    sevenDaysAgo.setHours(0, 0, 0, 0);
+
+    // 2. Query 1: Top 5 ứng dụng dùng nhiều nhất (tổng cộng các ngày)
+    const topApps = await this.appUsageModel.aggregate([
+      { $match: { childId: objectIdChild } }, // Lấy dữ liệu của đúng đứa trẻ này
+      { 
+        $group: { 
+          _id: '$appName', 
+          totalDuration: { $sum: '$usageDuration' } 
+        } 
+      },
+      { $sort: { totalDuration: -1 } }, // Sắp xếp giảm dần
+      { $limit: 5 } // Chỉ lấy Top 5
+    ]);
+
+    // 3. Query 2: Tổng thời gian sử dụng thiết bị theo 7 ngày gần nhất
+    const trend7Days = await this.appUsageModel.aggregate([
+      { 
+        $match: { 
+          childId: objectIdChild,
+          recordDate: { $gte: sevenDaysAgo } 
+        } 
+      },
+      { 
+        $group: { 
+          _id: { $dateToString: { format: "%Y-%m-%d", date: "$recordDate" } }, 
+          dailyTotal: { $sum: '$usageDuration' } 
+        } 
+      },
+      { $sort: { _id: 1 } } // Sắp xếp ngày tăng dần (từ quá khứ đến hiện tại)
+    ]);
+
+    // Trả về gói dữ liệu tổng hợp
+    return {
+      topApps,
+      trend7Days
+    };
+  }
 }
