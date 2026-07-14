@@ -7,6 +7,7 @@ import { ConnectionsModule } from './modules/connections/connections.module';
 import { DevicesModule } from './modules/devices/devices.module';
 import { AppUsageModule } from './modules/app-usage/app-usage.module';
 import { AppBlockModule } from './modules/app-block/app-block.module';
+import { WebBlockModule } from './modules/web-block/web-block.module';
 import databaseConfig from './config/database.config';
 
 @Module({
@@ -37,6 +38,8 @@ import databaseConfig from './config/database.config';
     AppUsageModule,
     
     AppBlockModule,
+    
+    WebBlockModule,
   ],
 })
 export class AppModule {}

@@ -34,7 +34,7 @@ export class AppBlockService {
         },
       },
       {
-        new: true,
+        returnDocument: 'after',
         upsert: true,
       }
     ).exec();
