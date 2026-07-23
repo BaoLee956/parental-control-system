@@ -7,7 +7,7 @@ async function bootstrap() {
   // Cho phép Frontend (Web/Mobile) gọi API mà không bị chặn CORS
   app.enableCors();
   
-  const port = process.env.PORT || 3000;
+  const port = process.env.PORT || 3001;
   await app.listen(port);
   console.log(`🚀 Backend Server đang chạy tại: http://localhost:${port}`);
 }

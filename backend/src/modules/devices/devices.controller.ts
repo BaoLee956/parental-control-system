@@ -2,6 +2,8 @@ import { Controller, Get, Post, Body, Req, UseGuards, ForbiddenException, Patch,
 import { DevicesService } from './devices.service';
 import { CreateDeviceDto } from './dto/create-device.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/decorators/roles.guard';
 
 @Controller('devices')
 @UseGuards(JwtAuthGuard) // Bật khiên bảo vệ cho toàn bộ API Thiết bị
@@ -10,6 +12,8 @@ export class DevicesController {
 
   // API Đăng ký thiết bị mới (Dành cho app của Trẻ em gọi lên)
   @Post()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('parent', 'child')
   registerDevice(@Req() req, @Body() createDeviceDto: CreateDeviceDto) {
     const user = req.user; // Lấy thông tin đã giải mã từ Token
     
@@ -24,6 +28,8 @@ export class DevicesController {
 
   // API Lấy danh sách thiết bị của bản thân
   @Get()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('child')
   getMyDevices(@Req() req) {
     const user = req.user;
     
@@ -35,6 +41,8 @@ export class DevicesController {
   }
 
   @Get('children')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('parent')
   getChildrenDevices(@Req() req) {
     const user = req.user;
     
@@ -48,6 +56,8 @@ export class DevicesController {
 
   // API Khóa thiết bị
   @Patch(':id/lock')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('parent')
   lockDevice(@Req() req, @Param('id') deviceId: string) {
     const user = req.user;
     
@@ -61,6 +71,8 @@ export class DevicesController {
 
   // API Mở khóa thiết bị
   @Patch(':id/unlock')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('parent')
   unlockDevice(@Req() req, @Param('id') deviceId: string) {
     const user = req.user;
     

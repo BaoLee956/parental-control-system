@@ -2,6 +2,8 @@ import { Controller, Post, Body, Req, UseGuards, ForbiddenException, Get, Param,
 import { AppUsageService } from './app-usage.service';
 import { SyncAppUsageDto } from './dto/sync-app-usage.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/decorators/roles.guard';
 
 @Controller('app-usage')
 @UseGuards(JwtAuthGuard)
@@ -9,6 +11,8 @@ export class AppUsageController {
   constructor(private readonly appUsageService: AppUsageService) {}
 
   @Post('sync')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('parent', 'child')
   syncUsage(@Req() req, @Body() syncDto: SyncAppUsageDto) {
     const user = req.user;
     
@@ -36,6 +40,8 @@ export class AppUsageController {
   }
 
   @Get('dashboard/:childId')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('parent')
   getDashboardStats(
     @Req() req,
     @Param('childId') childId: string, 
