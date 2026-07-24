@@ -29,6 +29,15 @@ export class UsersController {
     return req.user;
   }
 
+  // API lấy danh sách tài khoản con của một Phụ huynh
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Get('children')
+  @Roles('parent')
+  getChildrenList(@Req() req) {
+    // Gọi đúng tên hàm getChildrenByParentId đã được định nghĩa trong Service
+    return this.usersService.getChildrenByParentId(req.user.userId);
+  }
+  
   // Bỏ dấu cộng (+) trước id vì MongoDB dùng chuỗi String làm ID
   @UseGuards(JwtAuthGuard)
   @Get(':id')
